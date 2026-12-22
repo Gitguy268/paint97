@@ -32,11 +32,8 @@ Everything is client-side. There is no backend, no account and no analytics.
   </tr>
 </table>
 
-<!-- live-links -->
 **Live:** [gitguy268.github.io/paint97](https://gitguy268.github.io/paint97/) · [paint97.vercel.app](https://paint97.vercel.app)
-<!-- /live-links -->
 
-<!-- run-steps:start -->
 ## Run it locally, step by step
 
 1. **Install [Node.js](https://nodejs.org) 20.19** or newer.
@@ -61,7 +58,6 @@ Everything is client-side. There is no backend, no account and no analytics.
    ```
 
 5. **Open <http://localhost:7891/>** in your browser. Press `Ctrl+C` in the terminal to stop.
-<!-- run-steps:end -->
 
 ## Run it
 
