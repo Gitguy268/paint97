@@ -148,12 +148,20 @@ export function patchExcalidrawFallback(code: string): string {
   const end = code.indexOf(tail, start)
   return end < 0 ? code : code.slice(0, start) + '`${globalThis.location.origin}/`' + code.slice(end + tail.length)
 }
+
+/** Browsers now block `unload` and log an error; `pagehide` fires at the same moment. */
+export function patchExcalidrawUnload(code: string): string {
+  return code.replace(/"unload"(?=(?: \/\* UNLOAD \*\/)?,\s*this\.onUnload)/g, '"pagehide"')
+}
+const patchExcalidraw = (code: string) => patchExcalidrawUnload(patchExcalidrawFallback(code))
+const needsPatch = (code: string) => code.includes('esm.sh') || code.includes('this.onUnload')
+
 function selfHostExcalidrawFonts(): Plugin {
   return {
     name: 'paint97:self-host-excalidraw-fonts',
     enforce: 'pre',
     transform(code, id) {
-      return /@excalidraw\/excalidraw\/dist\/.*\.js/.test(id) && code.includes('esm.sh') ? { code: patchExcalidrawFallback(code), map: null } : null
+      return /@excalidraw\/excalidraw\/dist\/.*\.js/.test(id) && needsPatch(code) ? { code: patchExcalidraw(code), map: null } : null
     },
   }
 }
@@ -196,7 +204,7 @@ export default defineConfig(() => {
     optimizeDeps: {
       // Dev pre-bundles dependencies, bypassing the plugin above: patch inside the optimizer too.
       rolldownOptions: {
-        plugins: [{ name: 'paint97:excalidraw-fallback', transform: (code: string, id: string) => (id.includes('@excalidraw/excalidraw/dist') && code.includes('esm.sh') ? { code: patchExcalidrawFallback(code) } : null) }],
+        plugins: [{ name: 'paint97:excalidraw-fallback', transform: (code: string, id: string) => (id.includes('@excalidraw/excalidraw/dist') && needsPatch(code) ? { code: patchExcalidraw(code) } : null) }],
       },
     },
     build: {
