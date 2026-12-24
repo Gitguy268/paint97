@@ -52,7 +52,7 @@ export function NearbyDialog({ send, offer, onClose, onDone }: Props) {
   const busy = useRef(false);
   const takeCode = useRef<(text: string) => Promise<void>>(() => Promise.resolve());
   const doneRef = useRef(onDone);
-  doneRef.current = onDone;
+  useEffect(() => { doneRef.current = onDone; }, [onDone]);
 
   const fail = (cause: unknown) => { setStatus(""); setError(keyOf(cause)); };
   const showQr = async (text: string) => {
@@ -136,7 +136,7 @@ export function NearbyDialog({ send, offer, onClose, onDone }: Props) {
       pc.current?.close();
     };
     // Mount-only: one dialog is one pairing.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies, react-hooks/exhaustive-deps
   }, []);
 
   /** Run one code through whichever side this dialog is. */
@@ -156,7 +156,7 @@ export function NearbyDialog({ send, offer, onClose, onDone }: Props) {
       .then((stop) => { if (cancelled) stop(); else stopCamera.current = stop; })
       .catch((cause) => { if (!cancelled) { setScanning(false); fail(cause); } });
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies, react-hooks/exhaustive-deps
   }, [scanning]);
 
   const copy = async () => {
